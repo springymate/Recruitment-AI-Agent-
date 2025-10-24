@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruitment AI Agent</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    {% include "components/header.html" %}
+    
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Welcome Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="jumbotron bg-gradient-primary text-white p-5 rounded">
+                    <h1 class="display-4">
+                        <i class="fas fa-robot me-3"></i>
+                        Recruitment AI Agent
+                    </h1>
+                    <p class="lead">
+                        AI-powered resume analysis and job matching. Upload job descriptions and resumes to get intelligent candidate assessments.
+                    </p>
+                    <hr class="my-4">
+                    <p>Get started by uploading a job description and candidate resumes below.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Job Description Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-briefcase me-2"></i>
+                            Job Description
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- JD Tabs -->
+                        <ul class="nav nav-tabs" id="jdTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload" type="button" role="tab">
+                                    <i class="fas fa-upload me-1"></i>
+                                    Upload File
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual" type="button" role="tab">
+                                    <i class="fas fa-edit me-1"></i>
+                                    Enter Manually
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="generate-tab" data-bs-toggle="tab" data-bs-target="#generate" type="button" role="tab">
+                                    <i class="fas fa-magic me-1"></i>
+                                    Generate with AI
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <!-- Tab Content -->
+                        <div class="tab-content mt-3" id="jdTabContent">
+                            <!-- Upload Tab -->
+                            <div class="tab-pane fade show active" id="upload" role="tabpanel">
+                                <form id="uploadJdForm" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label for="jdFile" class="form-label">Upload Job Description File</label>
+                                        <input type="file" class="form-control" id="jdFile" name="file" accept=".pdf,.doc,.docx" required>
+                                        <div class="form-text">Supported formats: PDF, DOC, DOCX (Max 5MB)</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-upload me-1"></i>
+                                        Upload JD
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- Manual Tab -->
+                            <div class="tab-pane fade" id="manual" role="tabpanel">
+                                <form id="manualJdForm">
+                                    <div class="mb-3">
+                                        <label for="jdText" class="form-label">Job Description Text</label>
+                                        <textarea class="form-control" id="jdText" name="jd_text" rows="10" placeholder="Paste your job description here..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        Submit JD
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- Generate Tab -->
+                            <div class="tab-pane fade" id="generate" role="tabpanel">
+                                <form id="generateJdForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="jobTitle" class="form-label">Job Title *</label>
+                                                <input type="text" class="form-control" id="jobTitle" name="job_title" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="company" class="form-label">Company *</label>
+                                                <input type="text" class="form-control" id="company" name="company" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="experienceYears" class="form-label">Experience (Years) *</label>
+                                                <input type="number" class="form-control" id="experienceYears" name="experience_years" min="0" max="50" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="employmentType" class="form-label">Employment Type *</label>
+                                                <select class="form-select" id="employmentType" name="employment_type" required>
+                                                    <option value="">Select Type</option>
+                                                    <option value="full-time">Full-time</option>
+                                                    <option value="part-time">Part-time</option>
+                                                    <option value="contract">Contract</option>
+                                                    <option value="internship">Internship</option>
+                                                    <option value="remote">Remote</option>
+                                                    <option value="hybrid">Hybrid</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="location" class="form-label">Location *</label>
+                                                <input type="text" class="form-control" id="location" name="location" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="industry" class="form-label">Industry *</label>
+                                                <input type="text" class="form-control" id="industry" name="industry" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="salaryRange" class="form-label">Salary Range</label>
+                                                <input type="text" class="form-control" id="salaryRange" name="salary_range" placeholder="e.g., $80,000 - $120,000">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="skills" class="form-label">Required Skills *</label>
+                                        <input type="text" class="form-control" id="skills" name="skills" placeholder="e.g., Python, React, AWS, Machine Learning" required>
+                                        <div class="form-text">Separate skills with commas</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="benefits" class="form-label">Benefits</label>
+                                        <input type="text" class="form-control" id="benefits" name="benefits" placeholder="e.g., Health Insurance, 401k, Flexible Hours">
+                                        <div class="form-text">Separate benefits with commas</div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-magic me-1"></i>
+                                        Generate JD
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Resume Upload Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-file-alt me-2"></i>
+                            Candidate Resumes
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="uploadResumesForm" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="resumeFiles" class="form-label">Upload Resume Files</label>
+                                <input type="file" class="form-control" id="resumeFiles" name="files" accept=".pdf,.doc,.docx" multiple required>
+                                <div class="form-text">Upload multiple resumes (Max 10 files, 5MB each). Supported formats: PDF, DOC, DOCX</div>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-upload me-1"></i>
+                                Upload Resumes
+                            </button>
+                        </form>
+                        
+                        <!-- Uploaded Resumes List -->
+                        <div id="uploadedResumes" class="mt-4" style="display: none;">
+                            <h5>Uploaded Resumes</h5>
+                            <div id="resumesList" class="list-group"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analysis Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Analysis
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="analysisSection" style="display: none;">
+                            <p class="text-muted">Ready to analyze candidates against the job description.</p>
+                            <button id="analyzeBtn" class="btn btn-warning btn-lg">
+                                <i class="fas fa-play me-2"></i>
+                                Analyze Candidates
+                            </button>
+                        </div>
+                        <div id="noDataMessage" class="text-center text-muted">
+                            <i class="fas fa-info-circle fa-3x mb-3"></i>
+                            <p>Please upload a job description and at least one resume to begin analysis.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading Section -->
+        <div id="loadingSection" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <h5>Processing...</h5>
+                        <p class="text-muted">Please wait while we analyze the candidates.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Section -->
+        <div id="resultsSection" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-trophy me-2"></i>
+                            Analysis Results
+                        </h3>
+                        <div>
+                            <button id="downloadCsvBtn" class="btn btn-outline-primary">
+                                <i class="fas fa-download me-1"></i>
+                                Download CSV
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="resultsContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    {% include "components/footer.html" %}
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
